@@ -290,3 +290,12 @@ lead-platform/
         ├── components/   Layout, StatusPipeline, ProtectedRoute
         └── context/      AuthContext (JWT session state)
 ```
+## 8. AI usage
+
+I used AI tools mainly on the frontend — refining layout, spacing, and visual
+polish beyond my first pass, and for wiring up some of the trickier integration
+points between the React app and the Django API (auth token handling, the nested
+notes/activity requests on the lead detail view). The data model, permission
+logic, and tests were my own design; where AI-assisted code didn't match the
+rest of the app's structure or introduced something I didn't want, I rewrote it
+rather than keeping it as-is.
