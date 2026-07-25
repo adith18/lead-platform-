@@ -8,6 +8,23 @@ with a full activity trail for accountability.
 
 ---
 
+## Live demo
+
+- **App:** https://lead-platform-orpin.vercel.app
+- **API:** https://lead-platform-api-k797.onrender.com/api
+- **Django admin:** https://lead-platform-api-k797.onrender.com/admin/
+
+| Role | Username | Password |
+|---|---|---|
+| Admin | `admin` | `Admin!2345` |
+| Member | `member` | `Member!2345` |
+
+> Note: the backend is on Render's free tier, which spins down after 15 minutes
+> of inactivity. The first request after idle can take up to ~50 seconds to
+> respond while it wakes back up — this is a free-tier tradeoff, not a bug.
+
+---
+
 ## 1. Architecture & data model
 
 ```
@@ -158,20 +175,31 @@ curl -X POST $API/leads/<lead-id>/notes/ -H "Authorization: Bearer $TOKEN" \
 
 ## 4. Local setup
 
-Requires Python 3.11+, Node 18+, PostgreSQL running locally.
+Requires Python 3.11+, Node 18+. PostgreSQL is optional locally — omit
+`DATABASE_URL` in `.env` to fall back to SQLite for local dev.
 
 ### Backend
 
 ```bash
 cd backend
-python -m venv venv && source venv/bin/activate
+python -m venv venv && source venv/bin/activate   # Windows: venv\Scripts\activate
 pip install -r requirements.txt
-cp .env.example .env          # then edit DATABASE_URL / SECRET_KEY for local use
-createdb leadplatform          # or use your existing local Postgres
+cp .env.example .env          # then edit values for local use, see note below
 python manage.py migrate
 python manage.py seed          # creates demo admin/member users + sample leads
 python manage.py runserver
 ```
+
+Recommended local `.env` values (different from the production `.env.example`
+defaults, which assume Render):
+```
+DEBUG=True
+SECRET_KEY=dev-only-secret-key-12345
+ALLOWED_HOSTS=localhost,127.0.0.1
+CORS_ALLOWED_ORIGINS=http://localhost:5173
+```
+Leave `DATABASE_URL` commented out/omitted to use SQLite, or point it at a local
+Postgres instance if you have one running.
 
 ### Frontend
 
@@ -199,31 +227,39 @@ activity-trail flow, pagination, search, and 404 handling.
 
 ## 5. Deployment (free tier)
 
-**Suggested split:** Postgres + backend on [Render](https://render.com) (a
-`render.yaml` blueprint is included at `backend/render.yaml`), frontend as a static
-site on [Vercel](https://vercel.com) or [Netlify](https://netlify.com).
+This project is deployed exactly this way — see [Live demo](#live-demo) above.
+Postgres + backend on [Render](https://render.com) (a `render.yaml` blueprint is
+included at `backend/render.yaml`), frontend as a static site on
+[Vercel](https://vercel.com).
 
 ### Backend (Render)
 
 1. Push this repo to GitHub.
-2. In Render: **New → Blueprint**, point it at the repo, select `backend/render.yaml`.
-   This provisions a free Postgres database and a free web service together, wires
-   `DATABASE_URL` automatically, and runs `migrate` on every deploy.
-3. After the first deploy, open the service **Shell** tab and run:
-   ```bash
-   python manage.py seed
-   ```
-4. Update the `CORS_ALLOWED_ORIGINS` env var once you know your frontend's URL.
+2. In Render: **New → Blueprint**, connect the repo, and when asked for the
+   blueprint file path enter `backend/render.yaml` (it lives inside `backend/`,
+   not the repo root).
+3. This provisions a free Postgres database and a free web service together and
+   wires `DATABASE_URL` automatically. The web service's `rootDir` is set to
+   `backend`, and its `buildCommand` runs `pip install`, `collectstatic`,
+   `migrate`, and `seed` all in one step, since Render's free tier doesn't
+   include interactive Shell access to run `seed` manually afterward. The seed
+   command is idempotent (`get_or_create`), so it's safe to run on every deploy.
+4. Once live, update the `CORS_ALLOWED_ORIGINS` env var to your frontend's actual
+   Vercel URL (see step 4 under Frontend below).
 
 ### Frontend (Vercel)
 
 1. **New Project → Import** this repo, set **Root Directory** to `client`.
-2. Framework preset: Vite. Build command `npm run build`, output dir `dist`.
+2. Framework preset: Vite (auto-detected). Build command `npm run build`, output
+   dir `dist`.
 3. Add env var `VITE_API_URL` = `https://<your-render-service>.onrender.com/api`.
-4. Deploy.
+4. Deploy. Vercel gives you a stable production domain (visible on the project's
+   **Overview** page under "Domains") — use that one for `CORS_ALLOWED_ORIGINS`
+   on Render, not the longer per-deployment preview URL.
 
-(Render's free web services spin down after inactivity — the first request after
-idle can take ~30s to respond. This is a known free-tier tradeoff, not a bug.)
+(Render's free web services spin down after 15 minutes of inactivity — the first
+request after idle can take up to ~50s to respond. This is a known free-tier
+tradeoff, not a bug.)
 
 ---
 
