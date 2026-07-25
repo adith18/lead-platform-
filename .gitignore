@@ -1,0 +1,3 @@
+# root gitignore (per-package ones also apply)
+.DS_Store
+*.log

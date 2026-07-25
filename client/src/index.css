@@ -1,0 +1,48 @@
+:root {
+  --ink: #161b22;
+  --ink-soft: #262d38;
+  --paper: #f6f4ef;
+  --surface: #ffffff;
+  --line: #e2ddd0;
+  --line-soft: #ece8dd;
+  --text: #1c1f24;
+  --text-dim: #62666e;
+  --text-on-ink: #eef0f3;
+  --text-on-ink-dim: #9aa3b0;
+
+  --stage-new: #6b7de3;
+  --stage-contacted: #3d8bd4;
+  --stage-qualified: #b98a2e;
+  --stage-proposal: #8a5cc7;
+  --stage-won: #3f9160;
+  --stage-lost: #b3492f;
+
+  --radius: 6px;
+  --mono: 'SF Mono', 'IBM Plex Mono', Menlo, Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body, #root { height: 100%; margin: 0; }
+
+body {
+  font-family: var(--sans);
+  background: var(--paper);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; }
+
+button, input, select, textarea { font-family: inherit; font-size: 14px; }
+button { cursor: pointer; }
+
+:focus-visible {
+  outline: 2px solid var(--stage-contacted);
+  outline-offset: 2px;
+}
+
+.mono { font-family: var(--mono); letter-spacing: -0.01em; }
+
+::selection { background: var(--stage-new); color: white; }
